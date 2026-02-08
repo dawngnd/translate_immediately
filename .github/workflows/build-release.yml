@@ -80,9 +80,14 @@ jobs:
             echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
           fi
 
-      - name: Create assets directory
+      - name: Create assets and icon
         working-directory: desktop_app
-        run: mkdir -p assets
+        run: |
+          mkdir -p assets
+          # Create a simple icon to avoid FileNotFoundError
+          xvfb-run python -c "from PyQt6.QtWidgets import QApplication; from PyQt6.QtGui import QPixmap, QColor; import sys; app = QApplication(sys.argv); pm = QPixmap(256, 256); pm.fill(QColor('#4CAF50')); pm.save('assets/icon.png')"
+        env:
+          QT_QPA_PLATFORM: offscreen
 
       - name: Build with PyInstaller
         working-directory: desktop_app
@@ -201,10 +206,13 @@ jobs:
             echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
           fi
 
-      - name: Create assets directory
+      - name: Create assets and icon
         working-directory: desktop_app
-        run: mkdir -p assets
-        shell: bash
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path assets
+          # Create a dummy icon using python because we have PyQt6 installed
+          python -c "from PyQt6.QtWidgets import QApplication; from PyQt6.QtGui import QPixmap, QColor; import sys; app = QApplication(sys.argv); pm = QPixmap(256, 256); pm.fill(QColor('#4CAF50')); pm.save('assets/icon.png'); pm.save('assets/icon.ico')"
 
       - name: Build with PyInstaller
         working-directory: desktop_app
